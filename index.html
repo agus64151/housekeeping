@@ -36,12 +36,10 @@ select{padding:10px;border-radius:8px;flex:1}
 <button onclick="masuk()">Masuk</button>
 <div id="salah"></div>
 </div>
-
 <header>
 <h1>Housekeeping Supervisor Report</h1>
 <div id="tanggal"></div>
 </header>
-
 <div class="bar">
 <select id="filter" onchange="gambar()"></select>
 <button class="wa" onclick="laporan()">Salin Laporan WA</button>
@@ -49,7 +47,6 @@ select{padding:10px;border-radius:8px;flex:1}
 </div>
 <div id="ringkas"></div>
 <div id="isi"></div>
-
 <script>
 const DATA={
 "Condominium":[101,102,103,104,105,106,107,108,109,110,111,112,113,201,202,203,204,205,206],
@@ -62,10 +59,16 @@ const DATA={
 "H3 Lantai 2":[235,237,239,240,241,242,243,244,245,246,247,248,249,250,252],
 "H3 Lantai 3":[313,314,315,316,317,318,319,320,321,322,323,325,327]
 };
-let status=JSON.parse(localStorage.getItem("hk")||"{}");
+const hariIni=new Date().toDateString();
+let status={};
+if(localStorage.getItem("hkTanggal")===hariIni){
+ status=JSON.parse(localStorage.getItem("hk")||"{}");
+}else{
+ localStorage.setItem("hkTanggal",hariIni);
+ localStorage.setItem("hk","{}");
+}
 const hari=new Date().toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 document.getElementById("tanggal").textContent=hari;
-
 function masuk(){
  if(document.getElementById("pin").value==="agus"){
   document.getElementById("login").style.display="none";
@@ -101,8 +104,10 @@ function gambar(){
  document.getElementById("ringkas").textContent="Total "+total+" kamar | VD "+vd+" | VCI "+vci+" | Belum diisi "+(total-vd-vci);
 }
 function laporan(){
+ const f=document.getElementById("filter").value;
  let teks="Housekeeping Supervisor Report\n"+hari+"\n";
  for(const area in DATA){
+  if(f!=="Semua"&&f!==area)continue;
   const vd=DATA[area].filter(n=>status[area+"|"+n]==="VD");
   const vci=DATA[area].filter(n=>status[area+"|"+n]==="VCI");
   teks+="\n"+area+"\nVD: "+(vd.join(", ")||"-")+"\nVCI: "+(vci.join(", ")||"-")+"\n";
