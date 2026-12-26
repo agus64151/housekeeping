@@ -22,21 +22,12 @@ select{padding:10px;border-radius:8px;flex:1}
 .pilih button.vd{background:#dc2626;color:#fff}
 .pilih button.vci{background:#16a34a;color:#fff}
 #ringkas{padding:10px 12px;font-weight:bold}
-#login{position:fixed;inset:0;background:#14532d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:9}
-#login input{font-size:20px;padding:12px;border-radius:10px;border:0;text-align:center;width:200px}
 .wa{background:#25d366;color:#fff}
 .salin{background:#e5e7eb;color:#222}
 .reset{background:#fee2e2;color:#991b1b}
 </style>
 </head>
 <body>
-<div id="login">
-<h1>Housekeeping</h1>
-<div>Masukkan PIN</div>
-<input id="pin" type="password" placeholder="PIN">
-<button onclick="masuk()">Masuk</button>
-<div id="salah"></div>
-</div>
 <header>
 <h1>Housekeeping Supervisor Report</h1>
 <div id="tanggal"></div>
@@ -66,4 +57,63 @@ let status={};
 if(localStorage.getItem("hkTanggal")===hariIni){
  status=JSON.parse(localStorage.getItem("hk")||"{}");
 }else{
- localStorage.setItem("
+ localStorage.setItem("hkTanggal",hariIni);
+ localStorage.setItem("hk","{}");
+}
+const hari=new Date().toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+document.getElementById("tanggal").textContent=hari;
+function simpan(){localStorage.setItem("hk",JSON.stringify(status));}
+function setStatus(area,no,nilai){
+ const k=area+"|"+no;
+ status[k]=(status[k]===nilai)?"":nilai;
+ simpan();gambar();
+}
+function gambar(){
+ const f=document.getElementById("filter").value;
+ let vd=0,vci=0,total=0,html="";
+ for(const area in DATA){
+  if(f!=="Semua"&&f!==area)continue;
+  html+='<div class="area"><h2>'+area+'</h2><div class="grid">';
+  DATA[area].forEach(no=>{
+   total++;
+   const s=status[area+"|"+no]||"";
+   if(s==="VD")vd++;
+   if(s==="VCI")vci++;
+   html+='<div class="kamar"><div class="no">'+no+'</div><div class="pilih">'
+   +'<button class="'+(s==="VD"?"vd":"")+'" onclick="setStatus(\''+area+'\','+no+',\'VD\')">VD</button>'
+   +'<button class="'+(s==="VCI"?"vci":"")+'" onclick="setStatus(\''+area+'\','+no+',\'VCI\')">VCI</button>'
+   +'</div></div>';
+  });
+  html+='</div></div>';
+ }
+ document.getElementById("isi").innerHTML=html;
+ document.getElementById("ringkas").textContent="Total "+total+" kamar | VD "+vd+" | VCI "+vci+" | Belum diisi "+(total-vd-vci);
+}
+function buatLaporan(){
+ const f=document.getElementById("filter").value;
+ let teks="Housekeeping Supervisor Report\n"+hari+"\n";
+ for(const area in DATA){
+  if(f!=="Semua"&&f!==area)continue;
+  const vd=DATA[area].filter(n=>status[area+"|"+n]==="VD");
+  const vci=DATA[area].filter(n=>status[area+"|"+n]==="VCI");
+  teks+="\n"+area+"\nVD: "+(vd.join(", ")||"-")+"\nVCI: "+(vci.join(", ")||"-")+"\n";
+ }
+ return teks;
+}
+function kirimWA(){
+ location.href="https://wa.me/?text="+encodeURIComponent(buatLaporan());
+}
+function salin(){
+ navigator.clipboard.writeText(buatLaporan()).then(()=>alert("Laporan tersalin. Tempel di WhatsApp."));
+}
+function resetData(){
+ if(confirm("Hapus semua status kamar?")){
+  status={};simpan();gambar();
+ }
+}
+const filter=document.getElementById("filter");
+filter.innerHTML='<option>Semua</option>'+Object.keys(DATA).map(a=>'<option>'+a+'</option>').join("");
+gambar();
+</script>
+</body>
+</html>
