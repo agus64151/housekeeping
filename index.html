@@ -28,6 +28,18 @@ select{padding:10px;border-radius:8px;flex:1}
 .wa{background:#25d366;color:#fff}
 .reset{background:#fee2e2;color:#991b1b}
 </style>
+<script>
+let namaSaya=localStorage.getItem("hkNama")||"";
+function masuk(){
+ const n=document.getElementById("nama").value.trim();
+ if(!n){document.getElementById("salah").textContent="Isi nama dulu";return;}
+ if(document.getElementById("pin").value.trim().toLowerCase()!=="suga"){
+  document.getElementById("salah").textContent="PIN salah";return;
+ }
+ namaSaya=n;localStorage.setItem("hkNama",n);
+ document.getElementById("login").style.display="none";
+}
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 </head>
@@ -38,83 +50,4 @@ select{padding:10px;border-radius:8px;flex:1}
 <input id="nama" placeholder="Nama">
 <div>PIN</div>
 <input id="pin" type="password" placeholder="PIN">
-<button onclick="masuk()">Masuk</button>
-<div id="salah"></div>
-</div>
-<header>
-<h1>Housekeeping Supervisor Report</h1>
-<div id="tanggal"></div>
-<div id="koneksi">Menghubungkan...</div>
-</header>
-<div class="bar">
-<select id="filter" onchange="gambar()"></select>
-<button class="wa" onclick="kirimWA()">Kirim ke WA</button>
-<button class="reset" onclick="resetData()">Reset</button>
-</div>
-<div id="ringkas"></div>
-<div id="isi"></div>
-<script>
-firebase.initializeApp({
- apiKey:"AIzaSyC0f1rshSCL7w0qyME-F5x6nNOu9ZElKBM",
- authDomain:"housekeeping-supervisor.firebaseapp.com",
- databaseURL:"https://housekeeping-supervisor-default-rtdb.asia-southeast1.firebasedatabase.app",
- projectId:"housekeeping-supervisor",
- storageBucket:"housekeeping-supervisor.firebasestorage.app",
- messagingSenderId:"393309874879",
- appId:"1:393309874879:web:76e02f02c4cfc5157d340a"
-});
-const db=firebase.database();
-const DATA={
-"Condominium":[101,102,103,104,105,106,107,108,109,110,111,112,113,201,202,203,204,205,206],
-"Arjuna Lantai 1":[114,115,116,117,118,119,120,121,122,123,124,125,126,127],
-"Arjuna Lantai 2":[207,208,209,210,211,212,213,214,215,216,217,218,219],
-"H2 Lantai 1":[131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146],
-"H2 Lantai 2":[221,222,223,224,225,226,227,228,229,230,231,232,233,234,236,238],
-"H2 Lantai 3":[301,302,303,304,305,306,307,308,309,310,311,312],
-"H3 Lantai 1":[147,148,149,150,151,152,153,154,155,156,157,158,159,160,162],
-"H3 Lantai 2":[235,237,239,240,241,242,243,244,245,246,247,248,249,250,252],
-"H3 Lantai 3":[313,314,315,316,317,318,319,320,321,322,323,325,327]
-};
-const skrg=new Date();
-const kunciTanggal=skrg.getFullYear()+"-"+String(skrg.getMonth()+1).padStart(2,"0")+"-"+String(skrg.getDate()).padStart(2,"0");
-const ref=db.ref("hk/"+kunciTanggal);
-let status={},namaSaya=localStorage.getItem("hkNama")||"";
-document.getElementById("nama").value=namaSaya;
-const hari=skrg.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-document.getElementById("tanggal").textContent=hari;
-db.ref(".info/connected").on("value",s=>{
- document.getElementById("koneksi").textContent=s.val()?"Terhubung, data terbaru":"Tidak terhubung, periksa internet";
-});
-ref.on("value",s=>{status=s.val()||{};gambar();});
-function masuk(){
- const n=document.getElementById("nama").value.trim();
- if(!n){document.getElementById("salah").textContent="Isi nama dulu";return;}
- if(document.getElementById("pin").value!=="agus"){
-  document.getElementById("salah").textContent="PIN salah";return;
- }
- namaSaya=n;localStorage.setItem("hkNama",n);
- document.getElementById("login").style.display="none";
-}
-function kunci(area,no){return (area+"_"+no).replace(/[.#$\[\]\/ ]/g,"_");}
-function setStatus(area,no,nilai){
- const k=kunci(area,no),lama=status[k];
- if(lama&&lama.s===nilai){ref.child(k).remove();}
- else{
-  const jam=new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
-  ref.child(k).set({s:nilai,oleh:namaSaya,jam:jam,area:area,no:no});
- }
-}
-function gambar(){
- const f=document.getElementById("filter").value;
- let vd=0,vci=0,total=0,html="";
- for(const area in DATA){
-  if(f!=="Semua"&&f!==area)continue;
-  html+='<div class="area"><h2>'+area+'</h2><div class="grid">';
-  DATA[area].forEach(no=>{
-   total++;
-   const d=status[kunci(area,no)],s=d?d.s:"";
-   if(s==="VD")vd++;
-   if(s==="VCI")vci++;
-   html+='<div class="kamar"><div class="no">'+no+'</div><div class="pilih">'
-   +'<button class="'+(s==="VD"?"vd":"")+'" onclick="setStatus(\''+area+'\','+no+',\'VD\')">VD</button>'
-   +'<button class="'+(s==="VCI"?"vci":"")+'" onclick="setStatus(\''+area+'\','+no+',\'VCI\')">VCI</
+<button onclick="mas
