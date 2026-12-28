@@ -9,7 +9,10 @@ body{font-family:Arial,sans-serif;margin:0;background:#f2f2f2;color:#222}
 header{background:#14532d;color:#fff;padding:14px;position:sticky;top:0;z-index:2}
 h1{font-size:18px;margin:0}
 #tanggal,#koneksi{font-size:13px;opacity:.9}
-.bar{display:flex;gap:8px;padding:10px;flex-wrap:wrap;background:#fff;position:sticky;top:80px;z-index:2}
+.menu{display:flex;gap:8px;padding:10px;background:#14532d}
+.menu a{flex:1;text-align:center;padding:12px;border-radius:8px;font-weight:bold;text-decoration:none;background:#166534;color:#fff}
+.menu a.aktif{background:#fff;color:#14532d}
+.bar{display:flex;gap:8px;padding:10px;flex-wrap:wrap;background:#fff}
 button{border:0;border-radius:8px;padding:10px 12px;font-weight:bold;cursor:pointer}
 select{padding:10px;border-radius:8px;flex:1}
 .area{margin:12px;background:#fff;border-radius:12px;padding:10px}
@@ -38,15 +41,11 @@ let namaSaya=localStorage.getItem("hkNama")||"";
 function masuk(){
  const n=document.getElementById("nama").value.trim();
  if(!n){document.getElementById("salah").textContent="Isi nama dulu";return;}
- if(document.getElementById("pin").value.trim().toLowerCase()!=="suga"){
-  document.getElementById("salah").textContent="PIN salah";return;
- }
+ if(document.getElementById("pin").value.trim().toLowerCase()!=="suga"){document.getElementById("salah").textContent="PIN salah";return;}
  namaSaya=n;localStorage.setItem("hkNama",n);
  document.getElementById("login").style.display="none";
 }
-function cekPin(){
- if(document.getElementById("pin").value.trim().toLowerCase()==="suga")masuk();
-}
+function cekPin(){if(document.getElementById("pin").value.trim().toLowerCase()==="suga")masuk();}
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -66,6 +65,10 @@ function cekPin(){
 <div id="tanggal"></div>
 <div id="koneksi">Menghubungkan...</div>
 </header>
+<div class="menu">
+<a class="aktif" href="./?v=7">Status Kamar</a>
+<a href="lost.html?v=2">Lost &amp; Found</a>
+</div>
 <div class="bar">
 <select id="filter" onchange="gambar()"></select>
 <button class="wa" onclick="kirimWA()">Kirim ke WA</button>
@@ -104,13 +107,9 @@ try{
  });
  const db=firebase.database();
  ref=db.ref("hk/"+kunciTanggal);
- db.ref(".info/connected").on("value",s=>{
-  document.getElementById("koneksi").textContent=s.val()?"Terhubung, data terbaru":"Tidak terhubung, periksa internet";
- });
+ db.ref(".info/connected").on("value",s=>{document.getElementById("koneksi").textContent=s.val()?"Terhubung, data terbaru":"Tidak terhubung, periksa internet";});
  ref.on("value",s=>{status=s.val()||{};gambar();});
-}catch(e){
- document.getElementById("koneksi").textContent="Firebase gagal dimuat, refresh halaman";
-}
+}catch(e){document.getElementById("koneksi").textContent="Firebase gagal dimuat, refresh halaman";}
 function kunci(area,no){return (area+"_"+no).replace(/[.#$\[\]\/ ]/g,"_");}
 function setStatus(area,no,nilai){
  if(!ref){alert("Belum terhubung, refresh halaman dulu");return;}
@@ -133,9 +132,7 @@ function gambar(){
    const d=status[kunci(area,no)],s=d?d.s:"";
    if(hitung[s]!==undefined){hitung[s]++;terisi++;}
    html+='<div class="kamar"><div class="no">'+no+'</div><div class="pilih">';
-   STATUS.forEach(st=>{
-    html+='<button class="'+(s===st?st.toLowerCase():"")+'" onclick="setStatus(\''+area+'\','+no+',\''+st+'\')">'+st+'</button>';
-   });
+   STATUS.forEach(st=>{html+='<button class="'+(s===st?st.toLowerCase():"")+'" onclick="setStatus(\''+area+'\','+no+',\''+st+'\')">'+st+'</button>';});
    html+='</div><div class="oleh">'+(d?s+" oleh "+d.oleh+", "+d.jam:"")+'</div></div>';
   });
   html+='</div></div>';
@@ -156,12 +153,8 @@ function buatLaporan(){
  }
  return teks;
 }
-function kirimWA(){
- window.open("https://wa.me/?text="+encodeURIComponent(buatLaporan()),"_blank");
-}
-function resetData(){
- if(ref&&confirm("Hapus semua status kamar hari ini untuk semua supervisor?"))ref.remove();
-}
+function kirimWA(){window.open("https://wa.me/?text="+encodeURIComponent(buatLaporan()),"_blank");}
+function resetData(){if(ref&&confirm("Hapus semua status kamar hari ini untuk semua supervisor?"))ref.remove();}
 const filter=document.getElementById("filter");
 filter.innerHTML='<option>Semua</option>'+Object.keys(DATA).map(a=>'<option>'+a+'</option>').join("");
 gambar();
