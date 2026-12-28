@@ -14,16 +14,19 @@ button{border:0;border-radius:8px;padding:10px 12px;font-weight:bold;cursor:poin
 select{padding:10px;border-radius:8px;flex:1}
 .area{margin:12px;background:#fff;border-radius:12px;padding:10px}
 .area h2{font-size:16px;margin:4px 0 10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
 .kamar{border:1px solid #ddd;border-radius:10px;padding:8px}
 .no{font-size:20px;font-weight:bold;margin-bottom:6px}
-.pilih{display:flex;gap:6px}
-.pilih button{flex:1;background:#e5e7eb;color:#555;padding:10px 4px}
+.pilih{display:flex;gap:4px}
+.pilih button{flex:1;background:#e5e7eb;color:#555;padding:10px 2px;font-size:12px}
+.pilih button.od{background:#f97316;color:#fff}
+.pilih button.oc{background:#2563eb;color:#fff}
 .pilih button.vd{background:#dc2626;color:#fff}
 .pilih button.vc{background:#eab308;color:#422006}
 .pilih button.vci{background:#16a34a;color:#fff}
+.pilih button.ooo{background:#111827;color:#fff}
 .oleh{font-size:11px;color:#666;margin-top:6px;min-height:14px}
-#ringkas{padding:10px 12px;font-weight:bold}
+#ringkas{padding:10px 12px;font-weight:bold;line-height:1.5}
 #login{position:fixed;inset:0;background:#14532d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:9}
 #login input{font-size:18px;padding:12px;border-radius:10px;border:0;text-align:center;width:220px}
 #login button{background:#fff;color:#14532d;font-size:18px;padding:14px 40px;border-radius:10px}
@@ -82,6 +85,7 @@ const DATA={
 "H3 Lantai 2":[235,237,239,240,241,242,243,244,245,246,247,248,249,250,252],
 "H3 Lantai 3":[313,314,315,316,317,318,319,320,321,322,323,325,327]
 };
+const STATUS=["OD","OC","VD","VC","VCI","OOO"];
 const skrg=new Date();
 const kunciTanggal=skrg.getFullYear()+"-"+String(skrg.getMonth()+1).padStart(2,"0")+"-"+String(skrg.getDate()).padStart(2,"0");
 let status={},ref=null;
@@ -119,36 +123,36 @@ function setStatus(area,no,nilai){
 }
 function gambar(){
  const f=document.getElementById("filter").value;
- let vd=0,vc=0,vci=0,total=0,html="";
+ let hitung={},total=0,terisi=0,html="";
+ STATUS.forEach(s=>hitung[s]=0);
  for(const area in DATA){
   if(f!=="Semua"&&f!==area)continue;
   html+='<div class="area"><h2>'+area+'</h2><div class="grid">';
   DATA[area].forEach(no=>{
    total++;
    const d=status[kunci(area,no)],s=d?d.s:"";
-   if(s==="VD")vd++;
-   if(s==="VC")vc++;
-   if(s==="VCI")vci++;
-   html+='<div class="kamar"><div class="no">'+no+'</div><div class="pilih">'
-   +'<button class="'+(s==="VD"?"vd":"")+'" onclick="setStatus(\''+area+'\','+no+',\'VD\')">VD</button>'
-   +'<button class="'+(s==="VC"?"vc":"")+'" onclick="setStatus(\''+area+'\','+no+',\'VC\')">VC</button>'
-   +'<button class="'+(s==="VCI"?"vci":"")+'" onclick="setStatus(\''+area+'\','+no+',\'VCI\')">VCI</button>'
-   +'</div><div class="oleh">'+(d?s+" oleh "+d.oleh+", "+d.jam:"")+'</div></div>';
+   if(hitung[s]!==undefined){hitung[s]++;terisi++;}
+   html+='<div class="kamar"><div class="no">'+no+'</div><div class="pilih">';
+   STATUS.forEach(st=>{
+    html+='<button class="'+(s===st?st.toLowerCase():"")+'" onclick="setStatus(\''+area+'\','+no+',\''+st+'\')">'+st+'</button>';
+   });
+   html+='</div><div class="oleh">'+(d?s+" oleh "+d.oleh+", "+d.jam:"")+'</div></div>';
   });
   html+='</div></div>';
  }
  document.getElementById("isi").innerHTML=html;
- document.getElementById("ringkas").textContent="Total "+total+" kamar | VD "+vd+" | VC "+vc+" | VCI "+vci+" | Belum diisi "+(total-vd-vc-vci);
+ document.getElementById("ringkas").textContent="Total "+total+" kamar | "+STATUS.map(s=>s+" "+hitung[s]).join(" | ")+" | Belum diisi "+(total-terisi);
 }
 function buatLaporan(){
  const f=document.getElementById("filter").value;
  let teks="Housekeeping Supervisor Report\n"+hari+"\n";
  for(const area in DATA){
   if(f!=="Semua"&&f!==area)continue;
-  const vd=DATA[area].filter(n=>{const d=status[kunci(area,n)];return d&&d.s==="VD";});
-  const vc=DATA[area].filter(n=>{const d=status[kunci(area,n)];return d&&d.s==="VC";});
-  const vci=DATA[area].filter(n=>{const d=status[kunci(area,n)];return d&&d.s==="VCI";});
-  teks+="\n"+area+"\nVD: "+(vd.join(", ")||"-")+"\nVC: "+(vc.join(", ")||"-")+"\nVCI: "+(vci.join(", " )||"-")+"\n";
+  teks+="\n"+area+"\n";
+  STATUS.forEach(st=>{
+   const daftar=DATA[area].filter(n=>{const d=status[kunci(area,n)];return d&&d.s===st;});
+   teks+=st+": "+(daftar.join(", ")||"-")+"\n";
+  });
  }
  return teks;
 }
