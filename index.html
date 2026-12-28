@@ -3,35 +3,38 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Housekeeping Supervisor Report</title>
+<title>Lost & Found</title>
 <style>
 body{font-family:Arial,sans-serif;margin:0;background:#f2f2f2;color:#222}
 header{background:#14532d;color:#fff;padding:14px;position:sticky;top:0;z-index:2}
 h1{font-size:18px;margin:0}
 #tanggal,#koneksi{font-size:13px;opacity:.9}
-.bar{display:flex;gap:8px;padding:10px;flex-wrap:wrap;background:#fff;position:sticky;top:80px;z-index:2}
-button{border:0;border-radius:8px;padding:10px 12px;font-weight:bold;cursor:pointer}
-select{padding:10px;border-radius:8px;flex:1}
-.area{margin:12px;background:#fff;border-radius:12px;padding:10px}
-.area h2{font-size:16px;margin:4px 0 10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
-.kamar{border:1px solid #ddd;border-radius:10px;padding:8px}
-.no{font-size:20px;font-weight:bold;margin-bottom:6px}
-.pilih{display:flex;gap:4px}
-.pilih button{flex:1;background:#e5e7eb;color:#555;padding:10px 2px;font-size:12px}
-.pilih button.od{background:#f97316;color:#fff}
-.pilih button.oc{background:#2563eb;color:#fff}
-.pilih button.vd{background:#dc2626;color:#fff}
-.pilih button.vc{background:#eab308;color:#422006}
-.pilih button.vci{background:#16a34a;color:#fff}
-.pilih button.ooo{background:#111827;color:#fff}
-.oleh{font-size:11px;color:#666;margin-top:6px;min-height:14px}
-#ringkas{padding:10px 12px;font-weight:bold;line-height:1.5}
+.bar{display:flex;gap:8px;padding:10px;flex-wrap:wrap;background:#fff}
+button{border:0;border-radius:8px;padding:11px 12px;font-weight:bold;cursor:pointer}
+select,input,textarea{padding:11px;border-radius:8px;border:1px solid #ccc;font-size:15px;width:100%;box-sizing:border-box}
+.bar select{flex:1;width:auto}
+.wa{background:#25d366;color:#fff}
+.tambah{background:#14532d;color:#fff;width:calc(100% - 20px);margin:10px;font-size:16px;padding:14px}
+#form{display:none;background:#fff;margin:0 10px 10px;padding:12px;border-radius:12px}
+#form label{font-size:13px;font-weight:bold;display:block;margin:10px 0 4px}
+.simpan{background:#16a34a;color:#fff;width:100%;margin-top:12px;padding:14px}
+.batal{background:#e5e7eb;width:100%;margin-top:8px}
+.cari{padding:0 10px}
+#ringkas{padding:10px 12px;font-weight:bold}
+.kartu{background:#fff;margin:10px;padding:12px;border-radius:12px;border-left:6px solid #eab308}
+.kartu.sudah{border-left-color:#16a34a;opacity:.75}
+.barang{font-size:18px;font-weight:bold}
+.info{font-size:13px;color:#555;margin-top:4px;line-height:1.5}
+.catatan{font-size:13px;margin-top:6px;background:#f9fafb;padding:8px;border-radius:8px}
+.aksi{display:flex;gap:6px;margin-top:10px}
+.aksi button{flex:1;background:#e5e7eb;color:#555}
+.aksi button.belum{background:#eab308;color:#422006}
+.aksi button.sudah{background:#16a34a;color:#fff}
+.aksi button.hapus{flex:0 0 52px;background:#fee2e2;color:#991b1b}
+.kosong{text-align:center;color:#777;padding:30px 10px}
 #login{position:fixed;inset:0;background:#14532d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:9}
 #login input{font-size:18px;padding:12px;border-radius:10px;border:0;text-align:center;width:220px}
 #login button{background:#fff;color:#14532d;font-size:18px;padding:14px 40px;border-radius:10px}
-.wa{background:#25d366;color:#fff}
-.reset{background:#fee2e2;color:#991b1b}
 </style>
 <script>
 let namaSaya=localStorage.getItem("hkNama")||"";
@@ -53,7 +56,7 @@ function cekPin(){
 </head>
 <body>
 <div id="login">
-<h1>Housekeeping</h1>
+<h1>Lost &amp; Found</h1>
 <div>Nama Supervisor</div>
 <input id="nama" placeholder="Nama">
 <div>PIN</div>
@@ -61,37 +64,62 @@ function cekPin(){
 <button type="button" onclick="masuk()">MASUK</button>
 <div id="salah"></div>
 </div>
+
 <header>
-<h1>Housekeeping Supervisor Report</h1>
+<h1>Lost &amp; Found</h1>
 <div id="tanggal"></div>
 <div id="koneksi">Menghubungkan...</div>
 </header>
+
 <div class="bar">
-<select id="filter" onchange="gambar()"></select>
+<select id="filter" onchange="gambar()">
+<option>Semua</option>
+<option>Belum Diambil</option>
+<option>Sudah Diambil</option>
+</select>
 <button class="wa" onclick="kirimWA()">Kirim ke WA</button>
-<button class="reset" onclick="resetData()">Reset</button>
 </div>
+
+<div class="cari">
+<input id="cari" placeholder="Cari barang / kamar / nama..." oninput="gambar()">
+</div>
+
+<button class="tambah" onclick="bukaForm()">+ TAMBAH BARANG TEMUAN</button>
+
+<div id="form">
+<label>Nama Barang *</label>
+<input id="fBarang" placeholder="Contoh: Dompet hitam">
+<label>Nomor Kamar / Lokasi *</label>
+<input id="fLokasi" placeholder="Contoh: 215 / Lobby">
+<label>Area</label>
+<select id="fArea">
+<option>Condominium</option>
+<option>Arjuna Lantai 1</option>
+<option>Arjuna Lantai 2</option>
+<option>H2 Lantai 1</option>
+<option>H2 Lantai 2</option>
+<option>H2 Lantai 3</option>
+<option>H3 Lantai 1</option>
+<option>H3 Lantai 2</option>
+<option>H3 Lantai 3</option>
+<option>Public Area</option>
+</select>
+<label>Catatan</label>
+<textarea id="fCatatan" rows="2" placeholder="Ciri-ciri barang, contoh: ada KTP a.n. Budi"></textarea>
+<button class="simpan" onclick="simpan()">SIMPAN</button>
+<button class="batal" onclick="tutupForm()">Batal</button>
+</div>
+
 <div id="ringkas"></div>
 <div id="isi"></div>
+
 <script>
-const DATA={
-"Condominium":[101,102,103,104,105,106,107,108,109,110,111,112,113,201,202,203,204,205,206],
-"Arjuna Lantai 1":[114,115,116,117,118,119,120,121,122,123,124,125,126,127],
-"Arjuna Lantai 2":[207,208,209,210,211,212,213,214,215,216,217,218,219],
-"H2 Lantai 1":[131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146],
-"H2 Lantai 2":[221,222,223,224,225,226,227,228,229,230,231,232,233,234,236,238],
-"H2 Lantai 3":[301,302,303,304,305,306,307,308,309,310,311,312],
-"H3 Lantai 1":[147,148,149,150,151,152,153,154,155,156,157,158,159,160,162],
-"H3 Lantai 2":[235,237,239,240,241,242,243,244,245,246,247,248,249,250,252],
-"H3 Lantai 3":[313,314,315,316,317,318,319,320,321,322,323,325,327]
-};
-const STATUS=["OD","OC","VD","VC","VCI","OOO"];
+let data={},ref=null;
 const skrg=new Date();
-const kunciTanggal=skrg.getFullYear()+"-"+String(skrg.getMonth()+1).padStart(2,"0")+"-"+String(skrg.getDate()).padStart(2,"0");
-let status={},ref=null;
-document.getElementById("nama").value=namaSaya;
 const hari=skrg.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+document.getElementById("nama").value=namaSaya;
 document.getElementById("tanggal").textContent=hari;
+
 try{
  firebase.initializeApp({
   apiKey:"AIzaSyC0f1rshSCL7w0qyME-F5x6nNOu9ZElKBM",
@@ -103,67 +131,98 @@ try{
   appId:"1:393309874879:web:76e02f02c4cfc5157d340a"
  });
  const db=firebase.database();
- ref=db.ref("hk/"+kunciTanggal);
+ ref=db.ref("lostfound");
  db.ref(".info/connected").on("value",s=>{
   document.getElementById("koneksi").textContent=s.val()?"Terhubung, data terbaru":"Tidak terhubung, periksa internet";
  });
- ref.on("value",s=>{status=s.val()||{};gambar();});
+ ref.on("value",s=>{data=s.val()||{};gambar();});
 }catch(e){
  document.getElementById("koneksi").textContent="Firebase gagal dimuat, refresh halaman";
 }
-function kunci(area,no){return (area+"_"+no).replace(/[.#$\[\]\/ ]/g,"_");}
-function setStatus(area,no,nilai){
+
+function aman(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function bukaForm(){document.getElementById("form").style.display="block";document.getElementById("fBarang").focus();}
+function tutupForm(){document.getElementById("form").style.display="none";}
+
+function simpan(){
  if(!ref){alert("Belum terhubung, refresh halaman dulu");return;}
- const k=kunci(area,no),lama=status[k];
- if(lama&&lama.s===nilai){ref.child(k).remove();}
- else{
-  const jam=new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
-  ref.child(k).set({s:nilai,oleh:namaSaya,jam:jam,area:area,no:no});
- }
+ const barang=document.getElementById("fBarang").value.trim();
+ const lokasi=document.getElementById("fLokasi").value.trim();
+ if(!barang||!lokasi){alert("Nama barang dan nomor kamar / lokasi wajib diisi");return;}
+ const now=new Date();
+ ref.push({
+  barang:barang,
+  lokasi:lokasi,
+  area:document.getElementById("fArea").value,
+  catatan:document.getElementById("fCatatan").value.trim(),
+  oleh:namaSaya,
+  tanggal:now.toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}),
+  jam:now.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}),
+  waktu:now.getTime(),
+  status:"belum"
+ });
+ document.getElementById("fBarang").value="";
+ document.getElementById("fLokasi").value="";
+ document.getElementById("fCatatan").value="";
+ tutupForm();
 }
+
+function ubahStatus(id,status){
+ if(!ref)return;
+ const now=new Date();
+ ref.child(id).update({
+  status:status,
+  diubahOleh:namaSaya,
+  diubahJam:now.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}),
+  diubahTanggal:now.toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})
+ });
+}
+function hapus(id){
+ if(ref&&confirm("Hapus catatan barang ini?"))ref.child(id).remove();
+}
+
 function gambar(){
  const f=document.getElementById("filter").value;
- let hitung={},total=0,terisi=0,html="";
- STATUS.forEach(s=>hitung[s]=0);
- for(const area in DATA){
-  if(f!=="Semua"&&f!==area)continue;
-  html+='<div class="area"><h2>'+area+'</h2><div class="grid">';
-  DATA[area].forEach(no=>{
-   total++;
-   const d=status[kunci(area,no)],s=d?d.s:"";
-   if(hitung[s]!==undefined){hitung[s]++;terisi++;}
-   html+='<div class="kamar"><div class="no">'+no+'</div><div class="pilih">';
-   STATUS.forEach(st=>{
-    html+='<button class="'+(s===st?st.toLowerCase():"")+'" onclick="setStatus(\''+area+'\','+no+',\''+st+'\')">'+st+'</button>';
-   });
-   html+='</div><div class="oleh">'+(d?s+" oleh "+d.oleh+", "+d.jam:"")+'</div></div>';
-  });
-  html+='</div></div>';
- }
- document.getElementById("isi").innerHTML=html;
- document.getElementById("ringkas").textContent="Total "+total+" kamar | "+STATUS.map(s=>s+" "+hitung[s]).join(" | ")+" | Belum diisi "+(total-terisi);
+ const q=document.getElementById("cari").value.toLowerCase();
+ const daftar=Object.keys(data).map(id=>({id:id,...data[id]}))
+  .sort((a,b)=>(b.waktu||0)-(a.waktu||0));
+ let belum=0,sudah=0,html="";
+ daftar.forEach(d=>{
+  if(d.status==="sudah")sudah++;else belum++;
+  if(f==="Belum Diambil"&&d.status==="sudah")return;
+  if(f==="Sudah Diambil"&&d.status!=="sudah")return;
+  const teks=(d.barang+" "+d.lokasi+" "+d.area+" "+d.oleh+" "+(d.catatan||"")).toLowerCase();
+  if(q&&!teks.includes(q))return;
+  html+='<div class="kartu '+(d.status==="sudah"?"sudah":"")+'">'
+   +'<div class="barang">'+aman(d.barang)+'</div>'
+   +'<div class="info">Kamar / Lokasi: <b>'+aman(d.lokasi)+'</b> • '+aman(d.area)+'<br>'
+   +'Ditemukan '+aman(d.oleh)+', '+aman(d.tanggal)+' '+aman(d.jam)
+   +(d.status==="sudah"&&d.diubahOleh?'<br>Diambil, dicatat '+aman(d.diubahOleh)+', '+aman(d.diubahTanggal)+' '+aman(d.diubahJam):'')
+   +'</div>'
+   +(d.catatan?'<div class="catatan">'+aman(d.catatan)+'</div>':'')
+   +'<div class="aksi">'
+   +'<button class="'+(d.status!=="sudah"?"belum":"")+'" onclick="ubahStatus(\''+d.id+'\',\'belum\')">BELUM DIAMBIL</button>'
+   +'<button class="'+(d.status==="sudah"?"sudah":"")+'" onclick="ubahStatus(\''+d.id+'\',\'sudah\')">SUDAH DIAMBIL</button>'
+   +'<button class="hapus" onclick="hapus(\''+d.id+'\')">Hapus</button>'
+   +'</div></div>';
+ });
+ document.getElementById("isi").innerHTML=html||'<div class="kosong">Belum ada barang temuan</div>';
+ document.getElementById("ringkas").textContent="Total "+daftar.length+" barang | Belum diambil "+belum+" | Sudah diambil "+sudah;
 }
-function buatLaporan(){
- const f=document.getElementById("filter").value;
- let teks="Housekeeping Supervisor Report\n"+hari+"\n";
- for(const area in DATA){
-  if(f!=="Semua"&&f!==area)continue;
-  teks+="\n"+area+"\n";
-  STATUS.forEach(st=>{
-   const daftar=DATA[area].filter(n=>{const d=status[kunci(area,n)];return d&&d.s===st;});
-   teks+=st+": "+(daftar.join(", ")||"-")+"\n";
-  });
- }
- return teks;
-}
+
 function kirimWA(){
- window.open("https://wa.me/?text="+encodeURIComponent(buatLaporan()),"_blank");
+ const daftar=Object.keys(data).map(id=>data[id])
+  .filter(d=>d.status!=="sudah")
+  .sort((a,b)=>(b.waktu||0)-(a.waktu||0));
+ let teks="Lost & Found\n"+hari+"\n\nBarang belum diambil:\n";
+ if(!daftar.length)teks+="-\n";
+ daftar.forEach((d,i)=>{
+  teks+=(i+1)+". "+d.barang+" - Kamar/Lokasi "+d.lokasi+" ("+d.area+")\n"
+   +"   Ditemukan "+d.oleh+", "+d.tanggal+" "+d.jam+"\n"
+   +(d.catatan?"   Catatan: "+d.catatan+"\n":"");
+ });
+ window.open("https://wa.me/?text="+encodeURIComponent(teks),"_blank");
 }
-function resetData(){
- if(ref&&confirm("Hapus semua status kamar hari ini untuk semua supervisor?"))ref.remove();
-}
-const filter=document.getElementById("filter");
-filter.innerHTML='<option>Semua</option>'+Object.keys(DATA).map(a=>'<option>'+a+'</option>').join("");
 gambar();
 </script>
 </body>
