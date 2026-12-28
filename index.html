@@ -42,7 +42,7 @@ function masuk(){
  const n=document.getElementById("nama").value.trim();
  if(!n){document.getElementById("salah").textContent="Isi nama dulu";return;}
  if(document.getElementById("pin").value.trim().toLowerCase()!=="suga"){document.getElementById("salah").textContent="PIN salah";return;}
- namaSaya=n;localStorage.setItem("hkNama",n);sessionStorage.setItem("hkLogin","1");
+ namaSaya=n;localStorage.setItem("hkNama",n);localStorage.setItem("hkLogin","1");
  document.getElementById("login").style.display="none";
 }
 function cekPin(){if(document.getElementById("pin").value.trim().toLowerCase()==="suga")masuk();}
@@ -66,8 +66,8 @@ function cekPin(){if(document.getElementById("pin").value.trim().toLowerCase()==
 <div id="koneksi">Menghubungkan...</div>
 </header>
 <div class="menu">
-<a class="aktif" href="./?v=11">Status Kamar</a>
-<a href="lost.html?v=4">Lost &amp; Found</a>
+<a class="aktif" href="./?v=12">Status Kamar</a>
+<a href="lost.html?v=5">Lost &amp; Found</a>
 </div>
 <div class="bar">
 <select id="filter" onchange="gambar()"></select>
@@ -93,7 +93,7 @@ const skrg=new Date();
 const kunciTanggal=skrg.getFullYear()+"-"+String(skrg.getMonth()+1).padStart(2,"0")+"-"+String(skrg.getDate()).padStart(2,"0");
 let status={},ref=null;
 document.getElementById("nama").value=namaSaya;
-if(namaSaya&&sessionStorage.getItem("hkLogin")==="1")document.getElementById("login").style.display="none";
+if(namaSaya&&localStorage.getItem("hkLogin")==="1")document.getElementById("login").style.display="none";
 const hari=skrg.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 document.getElementById("tanggal").textContent=hari;
 try{
