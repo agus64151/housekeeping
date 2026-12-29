@@ -20,6 +20,10 @@ select{padding:10px;border-radius:8px;flex:1}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
 .kamar{border:1px solid #ddd;border-radius:10px;padding:8px}
 .no{font-size:20px;font-weight:bold;margin-bottom:6px}
+.tanda{display:flex;gap:4px;margin-bottom:4px}
+.tanda button{flex:1;background:#e5e7eb;color:#555;padding:10px 2px;font-size:12px}
+.tanda button.ext{background:#16a34a;color:#fff}
+.tanda button.ed{background:#0d9488;color:#fff}
 .pilih{display:flex;gap:4px}
 .pilih button{flex:1;background:#e5e7eb;color:#555;padding:10px 2px;font-size:12px}
 .pilih button.od{background:#f97316;color:#fff}
@@ -71,9 +75,9 @@ document.addEventListener("DOMContentLoaded",function(){
 <div id="koneksi">Menghubungkan...</div>
 </header>
 <div class="menu">
-<a class="aktif" href="./?v=9">Status</a>
-<a href="lost.html?v=5">Lost &amp; Found</a>
-<a href="bagi.html?v=3">Assignment</a>
+<a class="aktif" href="./?v=12">Status</a>
+<a href="lost.html?v=6">Lost &amp; Found</a>
+<a href="bagi.html?v=4">Assignment</a>
 </div>
 <div class="bar">
 <select id="filter" onchange="gambar()"></select>
@@ -117,18 +121,28 @@ try{
  ref.on("value",s=>{status=s.val()||{};gambar();});
 }catch(e){document.getElementById("koneksi").textContent="Firebase gagal dimuat, refresh halaman";}
 function kunci(area,no){return (area+"_"+no).replace(/[.#$\[\]\/ ]/g,"_");}
+function jamSekarang(){return new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});}
+function simpan(area,no,d){
+ const k=kunci(area,no);
+ if(!d.s&&!d.ext&&!d.ed){ref.child(k).remove();}
+ else{ref.child(k).set(d);}
+}
 function setStatus(area,no,nilai){
  if(!ref){alert("Belum terhubung, refresh halaman dulu");return;}
- const k=kunci(area,no),lama=status[k];
- if(lama&&lama.s===nilai){ref.child(k).remove();}
- else{
-  const jam=new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
-  ref.child(k).set({s:nilai,oleh:namaSaya,jam:jam,area:area,no:no});
- }
+ const lama=status[kunci(area,no)]||{s:"",ext:false,ed:false};
+ const d={s:(lama.s===nilai?"":nilai),ext:!!lama.ext,ed:!!lama.ed,oleh:namaSaya,jam:jamSekarang(),area:area,no:no};
+ simpan(area,no,d);
+}
+function setTanda(area,no,tanda){
+ if(!ref){alert("Belum terhubung, refresh halaman dulu");return;}
+ const lama=status[kunci(area,no)]||{s:"",ext:false,ed:false};
+ const d={s:lama.s||"",ext:!!lama.ext,ed:!!lama.ed,oleh:namaSaya,jam:jamSekarang(),area:area,no:no};
+ d[tanda]=!d[tanda];
+ simpan(area,no,d);
 }
 function gambar(){
  const f=document.getElementById("filter").value;
- let hitung={},total=0,terisi=0,html="";
+ let hitung={},total=0,terisi=0,jmlExt=0,jmlEd=0,html="";
  STATUS.forEach(s=>hitung[s]=0);
  for(const area in DATA){
   if(f!=="Semua"&&f!==area)continue;
@@ -137,14 +151,28 @@ function gambar(){
    total++;
    const d=status[kunci(area,no)],s=d?d.s:"";
    if(hitung[s]!==undefined){hitung[s]++;terisi++;}
-   html+='<div class="kamar"><div class="no">'+no+'</div><div class="pilih">';
+   if(d&&d.ext)jmlExt++;
+   if(d&&d.ed)jmlEd++;
+   html+='<div class="kamar"><div class="no">'+no+'</div>'
+   +'<div class="tanda">'
+   +'<button class="'+(d&&d.ext?"ext":"")+'" onclick="setTanda(\''+area+'\','+no+',\'ext\')">EXT</button>'
+   +'<button class="'+(d&&d.ed?"ed":"")+'" onclick="setTanda(\''+area+'\','+no+',\'ed\')">ED</button>'
+   +'</div><div class="pilih">';
    STATUS.forEach(st=>{html+='<button class="'+(s===st?st.toLowerCase():"")+'" onclick="setStatus(\''+area+'\','+no+',\''+st+'\')">'+st+'</button>';});
-   html+='</div><div class="oleh">'+(d?s+" oleh "+d.oleh+", "+d.jam:"")+'</div></div>';
+   html+='</div><div class="oleh">';
+   if(d){
+    const bagian=[];
+    if(d.ext)bagian.push("EXT");
+    if(d.ed)bagian.push("ED");
+    if(s)bagian.push(s);
+    html+=bagian.join(" + ")+" oleh "+d.oleh+", "+d.jam;
+   }
+   html+='</div></div>';
   });
   html+='</div></div>';
  }
  document.getElementById("isi").innerHTML=html;
- document.getElementById("ringkas").textContent="Total "+total+" kamar | "+STATUS.map(s=>s+" "+hitung[s]).join(" | ")+" | Belum diisi "+(total-terisi);
+ document.getElementById("ringkas").textContent="Total "+total+" kamar | EXT "+jmlExt+" | ED "+jmlEd+" | "+STATUS.map(s=>s+" "+hitung[s]).join(" | ")+" | Belum diisi "+(total-terisi);
 }
 function buatLaporan(){
  const f=document.getElementById("filter").value;
@@ -152,6 +180,10 @@ function buatLaporan(){
  for(const area in DATA){
   if(f!=="Semua"&&f!==area)continue;
   teks+="\n"+area+"\n";
+  const daftarExt=DATA[area].filter(n=>{const d=status[kunci(area,n)];return d&&d.ext;});
+  const daftarEd=DATA[area].filter(n=>{const d=status[kunci(area,n)];return d&&d.ed;});
+  teks+="EXT: "+(daftarExt.join(", ")||"-")+"\n";
+  teks+="ED: "+(daftarEd.join(", ")||"-")+"\n";
   STATUS.forEach(st=>{
    const daftar=DATA[area].filter(n=>{const d=status[kunci(area,n)];return d&&d.s===st;});
    teks+=st+": "+(daftar.join(", ")||"-")+"\n";
