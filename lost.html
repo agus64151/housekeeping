@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Assignment</title>
+<title>Lost &amp; Found</title>
 <style>
 body{font-family:Arial,sans-serif;margin:0;background:#f2f2f2;color:#222}
 header{background:#14532d;color:#fff;padding:14px;position:sticky;top:0;z-index:2}
@@ -12,29 +12,28 @@ h1{font-size:18px;margin:0}
 .menu{display:flex;gap:8px;padding:10px;background:#14532d}
 .menu a{flex:1;text-align:center;padding:12px 2px;border-radius:8px;font-weight:bold;text-decoration:none;background:#166534;color:#fff;font-size:14px}
 .menu a.aktif{background:#fff;color:#14532d}
-.bar{display:flex;gap:8px;padding:10px;background:#fff}
+.bar{display:flex;gap:8px;padding:10px;flex-wrap:wrap;background:#fff}
 button{border:0;border-radius:8px;padding:11px 12px;font-weight:bold;cursor:pointer}
-input,select{padding:11px;border-radius:8px;border:1px solid #ccc;font-size:15px;width:100%;box-sizing:border-box}
-.wa{background:#25d366;color:#fff;flex:1}
-.tambah{background:#14532d;color:#fff;flex:2}
+select,input,textarea{padding:11px;border-radius:8px;border:1px solid #ccc;font-size:15px;width:100%;box-sizing:border-box}
+.bar select{flex:1;width:auto}
+.wa{background:#25d366;color:#fff}
+.tambah{background:#14532d;color:#fff;width:calc(100% - 20px);margin:10px;font-size:16px;padding:14px}
 #form{display:none;background:#fff;margin:0 10px 10px;padding:12px;border-radius:12px}
 #form label{font-size:13px;font-weight:bold;display:block;margin:10px 0 4px}
 .simpan{background:#16a34a;color:#fff;width:100%;margin-top:12px;padding:14px}
 .batal{background:#e5e7eb;width:100%;margin-top:8px}
+.cari{padding:0 10px}
 #ringkas{padding:10px 12px;font-weight:bold}
-.kartu{background:#fff;margin:10px;padding:12px;border-radius:12px}
-.kepala{display:flex;justify-content:space-between;align-items:center}
-.nama{font-size:18px;font-weight:bold}
-.jumlah{background:#14532d;color:#fff;padding:4px 10px;border-radius:20px;font-size:13px;font-weight:bold}
-.area{font-size:13px;color:#555;margin:2px 0 8px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.chip{background:#dcfce7;color:#14532d;padding:8px 12px;border-radius:8px;font-weight:bold;cursor:pointer}
-.tambahKamar{display:flex;gap:6px}
-.tambahKamar input{flex:1}
-.tambahKamar button{background:#14532d;color:#fff}
-.aksi{display:flex;gap:6px;margin-top:8px}
-.aksi button{flex:1;background:#fee2e2;color:#991b1b}
-#belum{background:#fff7ed;border:1px solid #fed7aa;margin:10px;padding:12px;border-radius:12px;font-size:14px;line-height:1.6}
+.kartu{background:#fff;margin:10px;padding:12px;border-radius:12px;border-left:6px solid #eab308}
+.kartu.sudah{border-left-color:#16a34a;opacity:.75}
+.barang{font-size:18px;font-weight:bold}
+.info{font-size:13px;color:#555;margin-top:4px;line-height:1.5}
+.catatan{font-size:13px;margin-top:6px;background:#f9fafb;padding:8px;border-radius:8px}
+.aksi{display:flex;gap:6px;margin-top:10px}
+.aksi button{flex:1;background:#e5e7eb;color:#555}
+.aksi button.belum{background:#eab308;color:#422006}
+.aksi button.sudah{background:#16a34a;color:#fff}
+.aksi button.hapus{flex:0 0 52px;background:#fee2e2;color:#991b1b}
 .kosong{text-align:center;color:#777;padding:30px 10px}
 #login{position:fixed;inset:0;background:#14532d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:9}
 #login input{font-size:18px;padding:12px;border-radius:10px;border:0;text-align:center;width:220px}
@@ -61,7 +60,7 @@ document.addEventListener("DOMContentLoaded",function(){
 </head>
 <body>
 <div id="login">
-<h1>Assignment</h1>
+<h1>Lost &amp; Found</h1>
 <div>Nama Supervisor</div>
 <input id="nama" placeholder="Nama">
 <div>PIN</div>
@@ -70,22 +69,30 @@ document.addEventListener("DOMContentLoaded",function(){
 <div id="salah"></div>
 </div>
 <header>
-<h1>Assignment</h1>
+<h1>Lost &amp; Found</h1>
 <div id="tanggal"></div>
 <div id="koneksi">Menghubungkan...</div>
 </header>
 <div class="menu">
 <a href="./?v=9">Status</a>
-<a href="lost.html?v=5">Lost &amp; Found</a>
-<a class="aktif" href="bagi.html?v=3">Assignment</a>
+<a class="aktif" href="lost.html?v=5">Lost &amp; Found</a>
+<a href="bagi.html?v=3">Assignment</a>
 </div>
 <div class="bar">
-<button class="tambah" onclick="bukaForm()">+ TAMBAH ROOM ATTENDANT</button>
+<select id="filter" onchange="gambar()">
+<option>Semua</option>
+<option>Belum Diambil</option>
+<option>Sudah Diambil</option>
+</select>
 <button class="wa" onclick="kirimWA()">Kirim ke WA</button>
 </div>
+<div class="cari"><input id="cari" placeholder="Cari barang / kamar / nama..." oninput="gambar()"></div>
+<button class="tambah" onclick="bukaForm()">+ TAMBAH BARANG TEMUAN</button>
 <div id="form">
-<label>Nama Room Attendant *</label>
-<input id="fNama" placeholder="Contoh: Budi">
+<label>Nama Barang *</label>
+<input id="fBarang" placeholder="Contoh: Dompet hitam">
+<label>Nomor Kamar / Lokasi *</label>
+<input id="fLokasi" placeholder="Contoh: 215 / Lobby">
 <label>Area</label>
 <select id="fArea">
 <option>Condominium</option>
@@ -99,19 +106,16 @@ document.addEventListener("DOMContentLoaded",function(){
 <option>H3 Lantai 3</option>
 <option>Public Area</option>
 </select>
-<label>Nomor Kamar (boleh banyak, pisah koma)</label>
-<input id="fKamar" placeholder="Contoh: 101, 102, 105, 108">
+<label>Catatan</label>
+<textarea id="fCatatan" rows="2" placeholder="Ciri-ciri barang"></textarea>
 <button class="simpan" onclick="simpan()">SIMPAN</button>
 <button class="batal" onclick="tutupForm()">Batal</button>
 </div>
 <div id="ringkas"></div>
 <div id="isi"></div>
-<div id="belum"></div>
 <script>
-const SEMUA=[101,102,103,104,105,106,107,108,109,110,111,112,113,201,202,203,204,205,206,114,115,116,117,118,119,120,121,122,123,124,125,126,127,207,208,209,210,211,212,213,214,215,216,217,218,219,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,221,222,223,224,225,226,227,228,229,230,231,232,233,234,236,238,301,302,303,304,305,306,307,308,309,310,311,312,147,148,149,150,151,152,153,154,155,156,157,158,159,160,162,235,237,239,240,241,242,243,244,245,246,247,248,249,250,252,313,314,315,316,317,318,319,320,321,322,323,325,327];
 let data={},ref=null;
 const skrg=new Date();
-const kunciTanggal=skrg.getFullYear()+"-"+String(skrg.getMonth()+1).padStart(2,"0")+"-"+String(skrg.getDate()).padStart(2,"0");
 const hari=skrg.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 document.getElementById("nama").value=namaSaya;
 document.getElementById("tanggal").textContent=hari;
@@ -126,58 +130,56 @@ try{
   appId:"1:393309874879:web:76e02f02c4cfc5157d340a"
  });
  const db=firebase.database();
- ref=db.ref("bagi/"+kunciTanggal);
+ ref=db.ref("lostfound");
  db.ref(".info/connected").on("value",s=>{document.getElementById("koneksi").textContent=s.val()?"Terhubung, data terbaru":"Tidak terhubung, periksa internet";});
  ref.on("value",s=>{data=s.val()||{};gambar();});
 }catch(e){document.getElementById("koneksi").textContent="Firebase gagal dimuat, refresh halaman";}
 function aman(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
-function daftarKamar(teks){return String(teks||"").split(/[^0-9]+/).filter(x=>x).map(Number);}
-function bukaForm(){document.getElementById("form").style.display="block";document.getElementById("fNama").focus();}
+function bukaForm(){document.getElementById("form").style.display="block";document.getElementById("fBarang").focus();}
 function tutupForm(){document.getElementById("form").style.display="none";}
 function simpan(){
  if(!ref){alert("Belum terhubung, refresh halaman dulu");return;}
- const nama=document.getElementById("fNama").value.trim();
- if(!nama){alert("Nama room attendant wajib diisi");return;}
- ref.push({nama:nama,area:document.getElementById("fArea").value,kamar:daftarKamar(document.getElementById("fKamar").value),oleh:namaSaya,waktu:Date.now()});
- document.getElementById("fNama").value="";document.getElementById("fKamar").value="";
+ const barang=document.getElementById("fBarang").value.trim();
+ const lokasi=document.getElementById("fLokasi").value.trim();
+ if(!barang||!lokasi){alert("Nama barang dan nomor kamar / lokasi wajib diisi");return;}
+ const now=new Date();
+ ref.push({barang:barang,lokasi:lokasi,area:document.getElementById("fArea").value,catatan:document.getElementById("fCatatan").value.trim(),oleh:namaSaya,tanggal:now.toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}),jam:now.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}),waktu:now.getTime(),status:"belum"});
+ document.getElementById("fBarang").value="";document.getElementById("fLokasi").value="";document.getElementById("fCatatan").value="";
  tutupForm();
 }
-function tambahKamar(id){
- const baru=daftarKamar(document.getElementById("kamar-"+id).value);
- if(!baru.length){alert("Ketik nomor kamarnya dulu");return;}
- const gabung=[...new Set([...(data[id].kamar||[]),...baru])].sort((a,b)=>a-b);
- ref.child(id).update({kamar:gabung});
+function ubahStatus(id,status){
+ if(!ref)return;
+ const now=new Date();
+ ref.child(id).update({status:status,diubahOleh:namaSaya,diubahJam:now.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}),diubahTanggal:now.toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})});
 }
-function hapusKamar(id,no){
- if(!confirm("Hapus kamar "+no+" dari "+data[id].nama+"?"))return;
- ref.child(id).update({kamar:(data[id].kamar||[]).filter(n=>n!==no)});
-}
-function hapusRA(id){if(confirm("Hapus "+data[id].nama+" dari assignment hari ini?"))ref.child(id).remove();}
+function hapus(id){if(ref&&confirm("Hapus catatan barang ini?"))ref.child(id).remove();}
 function gambar(){
- const daftar=Object.keys(data).map(id=>({id:id,...data[id]})).sort((a,b)=>(a.waktu||0)-(b.waktu||0));
- let html="",sudahDibagi=[];
+ const f=document.getElementById("filter").value;
+ const q=document.getElementById("cari").value.toLowerCase();
+ const daftar=Object.keys(data).map(id=>({id:id,...data[id]})).sort((a,b)=>(b.waktu||0)-(a.waktu||0));
+ let belum=0,sudah=0,html="";
  daftar.forEach(d=>{
-  const kamar=(d.kamar||[]).slice().sort((a,b)=>a-b);
-  sudahDibagi=sudahDibagi.concat(kamar);
-  html+='<div class="kartu"><div class="kepala"><div class="nama">'+aman(d.nama)+'</div><div class="jumlah">'+kamar.length+' kamar</div></div>'
-  +'<div class="area">Area: '+aman(d.area)+'</div><div class="chips">'
-  +(kamar.length?kamar.map(n=>'<span class="chip" onclick="hapusKamar(\''+d.id+'\','+n+')">'+n+'</span>').join(""):'<span style="color:#777">Belum ada kamar</span>')
-  +'</div><div class="tambahKamar"><input id="kamar-'+d.id+'" placeholder="Tambah kamar, contoh: 101, 102"><button onclick="tambahKamar(\''+d.id+'\')">+ Kamar</button></div>'
-  +'<div class="aksi"><button onclick="hapusRA(\''+d.id+'\')">Hapus '+aman(d.nama)+'</button></div></div>';
+  if(d.status==="sudah")sudah++;else belum++;
+  if(f==="Belum Diambil"&&d.status==="sudah")return;
+  if(f==="Sudah Diambil"&&d.status!=="sudah")return;
+  const teks=(d.barang+" "+d.lokasi+" "+d.area+" "+d.oleh+" "+(d.catatan||"")).toLowerCase();
+  if(q&&!teks.includes(q))return;
+  html+='<div class="kartu '+(d.status==="sudah"?"sudah":"")+'"><div class="barang">'+aman(d.barang)+'</div>'
+  +'<div class="info">Kamar / Lokasi: <b>'+aman(d.lokasi)+'</b> • '+aman(d.area)+'<br>Ditemukan '+aman(d.oleh)+', '+aman(d.tanggal)+' '+aman(d.jam)
+  +(d.status==="sudah"&&d.diubahOleh?'<br>Diambil, dicatat '+aman(d.diubahOleh)+', '+aman(d.diubahTanggal)+' '+aman(d.diubahJam):'')+'</div>'
+  +(d.catatan?'<div class="catatan">'+aman(d.catatan)+'</div>':'')
+  +'<div class="aksi"><button class="'+(d.status!=="sudah"?"belum":"")+'" onclick="ubahStatus(\''+d.id+'\',\'belum\')">BELUM DIAMBIL</button>'
+  +'<button class="'+(d.status==="sudah"?"sudah":"")+'" onclick="ubahStatus(\''+d.id+'\',\'sudah\')">SUDAH DIAMBIL</button>'
+  +'<button class="hapus" onclick="hapus(\''+d.id+'\')">Hapus</button></div></div>';
  });
- document.getElementById("isi").innerHTML=html||'<div class="kosong">Belum ada assignment hari ini</div>';
- const belum=SEMUA.filter(n=>!sudahDibagi.includes(n));
- document.getElementById("ringkas").textContent=daftar.length+" room attendant | "+sudahDibagi.length+" kamar sudah dibagi";
- document.getElementById("belum").innerHTML="<b>Belum dibagi ("+belum.length+" kamar):</b><br>"+(belum.join(", ")||"Semua kamar sudah dibagi")+"<br><small>Pencet nomor kamar hijau untuk menghapusnya dari orang itu.</small>";
+ document.getElementById("isi").innerHTML=html||'<div class="kosong">Belum ada barang temuan</div>';
+ document.getElementById("ringkas").textContent="Total "+daftar.length+" barang | Belum diambil "+belum+" | Sudah diambil "+sudah;
 }
 function kirimWA(){
- const daftar=Object.keys(data).map(id=>data[id]).sort((a,b)=>(a.waktu||0)-(b.waktu||0));
- let teks="Assignment\n"+hari+"\nSupervisor: "+namaSaya+"\n";
- if(!daftar.length)teks+="\nBelum ada assignment\n";
- daftar.forEach(d=>{
-  const kamar=(d.kamar||[]).slice().sort((a,b)=>a-b);
-  teks+="\n"+d.nama+" ("+kamar.length+" kamar)\nArea: "+d.area+"\n"+(kamar.join(", ")||"-")+"\n";
- });
+ const daftar=Object.keys(data).map(id=>data[id]).filter(d=>d.status!=="sudah").sort((a,b)=>(b.waktu||0)-(a.waktu||0));
+ let teks="Lost & Found\n"+hari+"\n\nBarang belum diambil:\n";
+ if(!daftar.length)teks+="-\n";
+ daftar.forEach((d,i)=>{teks+=(i+1)+". "+d.barang+" - Kamar/Lokasi "+d.lokasi+" ("+d.area+")\n   Ditemukan "+d.oleh+", "+d.tanggal+" "+d.jam+"\n"+(d.catatan?"   Catatan: "+d.catatan+"\n":"");});
  window.open("https://wa.me/?text="+encodeURIComponent(teks),"_blank");
 }
 gambar();
