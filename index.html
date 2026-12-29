@@ -75,8 +75,8 @@ document.addEventListener("DOMContentLoaded",function(){
 <div id="koneksi">Menghubungkan...</div>
 </header>
 <div class="menu">
-<a class="aktif" href="./?v=12">Status</a>
-<a href="lost.html?v=6">Lost &amp; Found</a>
+<a class="aktif" href="./?v=13">Status</a>
+<a href="lost.html?v=8">Lost &amp; Found</a>
 <a href="bagi.html?v=4">Assignment</a>
 </div>
 <div class="bar">
@@ -136,8 +136,8 @@ function setStatus(area,no,nilai){
 function setTanda(area,no,tanda){
  if(!ref){alert("Belum terhubung, refresh halaman dulu");return;}
  const lama=status[kunci(area,no)]||{s:"",ext:false,ed:false};
- const d={s:lama.s||"",ext:!!lama.ext,ed:!!lama.ed,oleh:namaSaya,jam:jamSekarang(),area:area,no:no};
- d[tanda]=!d[tanda];
+ const d={s:lama.s||"",ext:false,ed:false,oleh:namaSaya,jam:jamSekarang(),area:area,no:no};
+ if(!lama[tanda])d[tanda]=true;
  simpan(area,no,d);
 }
 function gambar(){
