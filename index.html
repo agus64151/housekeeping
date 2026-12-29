@@ -8,7 +8,7 @@
 body{font-family:Arial,sans-serif;margin:0;background:#f2f2f2;color:#222}
 header{background:#14532d;color:#fff;padding:14px;position:sticky;top:0;z-index:2}
 h1{font-size:18px;margin:0}
-#tanggal,#koneksi{font-size:13px;opacity:.9}
+#tanggal,#koneksi{font-size:13px;opacity:.9;margin-top:2px}
 .menu{display:flex;gap:8px;padding:10px;background:#14532d}
 .menu a{flex:1;text-align:center;padding:12px 2px;border-radius:8px;font-weight:bold;text-decoration:none;background:#166534;color:#fff;font-size:14px}
 .menu a.aktif{background:#fff;color:#14532d}
@@ -30,7 +30,7 @@ select{padding:10px;border-radius:8px;flex:1}
 .pilih button.oc{background:#2563eb;color:#fff}
 .pilih button.vd{background:#dc2626;color:#fff}
 .pilih button.vc{background:#eab308;color:#422006}
-.pilih button.vci{background:#16a34a;color:#fff}
+.pilih button.vci{background:#c026d3;color:#fff;box-shadow:0 0 0 2px #701a75 inset}
 .pilih button.ooo{background:#111827;color:#fff}
 .oleh{font-size:11px;color:#666;margin-top:6px;min-height:14px}
 #ringkas{padding:10px 12px;font-weight:bold;line-height:1.5}
@@ -61,7 +61,7 @@ document.addEventListener("DOMContentLoaded",function(){
 </head>
 <body>
 <div id="login">
-<h1>Housekeeping</h1>
+<h1>📋 Housekeeping</h1>
 <div>Nama Supervisor</div>
 <input id="nama" placeholder="Nama">
 <div>PIN</div>
@@ -70,18 +70,18 @@ document.addEventListener("DOMContentLoaded",function(){
 <div id="salah"></div>
 </div>
 <header>
-<h1>Housekeeping Supervisor Report</h1>
+<h1>📋 Housekeeping Supervisor Report</h1>
 <div id="tanggal"></div>
 <div id="koneksi">Menghubungkan...</div>
 </header>
 <div class="menu">
-<a class="aktif" href="./?v=13">Status</a>
-<a href="lost.html?v=8">Lost &amp; Found</a>
-<a href="bagi.html?v=4">Assignment</a>
+<a class="aktif" href="./?v=14">📋 Status</a>
+<a href="lost.html?v=11">🔍 Lost &amp; Found</a>
+<a href="bagi.html?v=4">🧹 Assignment</a>
 </div>
 <div class="bar">
 <select id="filter" onchange="gambar()"></select>
-<button class="wa" onclick="kirimWA()">Kirim ke WA</button>
+<button class="wa" onclick="kirimWA()">💬 Kirim ke WA</button>
 <button class="reset" onclick="resetData()">Reset</button>
 </div>
 <div id="ringkas"></div>
@@ -104,7 +104,7 @@ const kunciTanggal=skrg.getFullYear()+"-"+String(skrg.getMonth()+1).padStart(2,"
 let status={},ref=null;
 document.getElementById("nama").value=namaSaya;
 const hari=skrg.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-document.getElementById("tanggal").textContent=hari;
+document.getElementById("tanggal").textContent="📅 "+hari;
 try{
  firebase.initializeApp({
   apiKey:"AIzaSyC0f1rshSCL7w0qyME-F5x6nNOu9ZElKBM",
@@ -117,7 +117,7 @@ try{
  });
  const db=firebase.database();
  ref=db.ref("hk/"+kunciTanggal);
- db.ref(".info/connected").on("value",s=>{document.getElementById("koneksi").textContent=s.val()?"Terhubung, data terbaru":"Tidak terhubung, periksa internet";});
+ db.ref(".info/connected").on("value",s=>{document.getElementById("koneksi").textContent=s.val()?"🟢 Terhubung, data terbaru":"🔴 Tidak terhubung, periksa internet";});
  ref.on("value",s=>{status=s.val()||{};gambar();});
 }catch(e){document.getElementById("koneksi").textContent="Firebase gagal dimuat, refresh halaman";}
 function kunci(area,no){return (area+"_"+no).replace(/[.#$\[\]\/ ]/g,"_");}
@@ -146,14 +146,14 @@ function gambar(){
  STATUS.forEach(s=>hitung[s]=0);
  for(const area in DATA){
   if(f!=="Semua"&&f!==area)continue;
-  html+='<div class="area"><h2>'+area+'</h2><div class="grid">';
+  html+='<div class="area"><h2>🏢 '+area+'</h2><div class="grid">';
   DATA[area].forEach(no=>{
    total++;
    const d=status[kunci(area,no)],s=d?d.s:"";
    if(hitung[s]!==undefined){hitung[s]++;terisi++;}
    if(d&&d.ext)jmlExt++;
    if(d&&d.ed)jmlEd++;
-   html+='<div class="kamar"><div class="no">'+no+'</div>'
+   html+='<div class="kamar"><div class="no">🚪 '+no+'</div>'
    +'<div class="tanda">'
    +'<button class="'+(d&&d.ext?"ext":"")+'" onclick="setTanda(\''+area+'\','+no+',\'ext\')">EXT</button>'
    +'<button class="'+(d&&d.ed?"ed":"")+'" onclick="setTanda(\''+area+'\','+no+',\'ed\')">ED</button>'
@@ -165,7 +165,7 @@ function gambar(){
     if(d.ext)bagian.push("EXT");
     if(d.ed)bagian.push("ED");
     if(s)bagian.push(s);
-    html+=bagian.join(" + ")+" oleh "+d.oleh+", "+d.jam;
+    html+=bagian.join(" + ")+" 👤 "+d.oleh+", 🕐 "+d.jam;
    }
    html+='</div></div>';
   });
