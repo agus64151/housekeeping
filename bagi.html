@@ -46,10 +46,15 @@ function masuk(){
  const n=document.getElementById("nama").value.trim();
  if(!n){document.getElementById("salah").textContent="Isi nama dulu";return;}
  if(document.getElementById("pin").value.trim().toLowerCase()!=="suga"){document.getElementById("salah").textContent="PIN salah";return;}
- namaSaya=n;localStorage.setItem("hkNama",n);
+ namaSaya=n;localStorage.setItem("hkNama",n);localStorage.setItem("hkLogin","1");
  document.getElementById("login").style.display="none";
 }
 function cekPin(){if(document.getElementById("pin").value.trim().toLowerCase()==="suga")masuk();}
+document.addEventListener("DOMContentLoaded",function(){
+ if(namaSaya&&localStorage.getItem("hkLogin")==="1"){
+  document.getElementById("login").style.display="none";
+ }
+});
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -70,9 +75,9 @@ function cekPin(){if(document.getElementById("pin").value.trim().toLowerCase()==
 <div id="koneksi">Menghubungkan...</div>
 </header>
 <div class="menu">
-<a href="./?v=8">Status</a>
-<a href="lost.html?v=3">Lost &amp; Found</a>
-<a class="aktif" href="bagi.html?v=2">Assignment</a>
+<a href="./?v=9">Status</a>
+<a href="lost.html?v=5">Lost &amp; Found</a>
+<a class="aktif" href="bagi.html?v=3">Assignment</a>
 </div>
 <div class="bar">
 <button class="tambah" onclick="bukaForm()">+ TAMBAH ROOM ATTENDANT</button>
