@@ -74,14 +74,14 @@ document.addEventListener("DOMContentLoaded",function(){
 <div id="koneksi">Menghubungkan...</div>
 </header>
 <div class="menu">
-<a href="./?v=9">Status</a>
-<a class="aktif" href="lost.html?v=5">Lost &amp; Found</a>
-<a href="bagi.html?v=3">Assignment</a>
+<a href="./?v=12">Status</a>
+<a class="aktif" href="lost.html?v=8">Lost &amp; Found</a>
+<a href="bagi.html?v=4">Assignment</a>
 </div>
 <div class="bar">
 <select id="filter" onchange="gambar()">
-<option>Semua</option>
 <option>Belum Diambil</option>
+<option>Semua</option>
 <option>Sudah Diambil</option>
 </select>
 <button class="wa" onclick="kirimWA()">Kirim ke WA</button>
@@ -114,7 +114,7 @@ document.addEventListener("DOMContentLoaded",function(){
 <div id="ringkas"></div>
 <div id="isi"></div>
 <script>
-let data={},ref=null;
+let data={},ref=null,sudahBersih=false;
 const skrg=new Date();
 const hari=skrg.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 document.getElementById("nama").value=namaSaya;
@@ -132,8 +132,20 @@ try{
  const db=firebase.database();
  ref=db.ref("lostfound");
  db.ref(".info/connected").on("value",s=>{document.getElementById("koneksi").textContent=s.val()?"Terhubung, data terbaru":"Tidak terhubung, periksa internet";});
- ref.on("value",s=>{data=s.val()||{};gambar();});
+ ref.on("value",s=>{data=s.val()||{};bersihkanLama();gambar();});
 }catch(e){document.getElementById("koneksi").textContent="Firebase gagal dimuat, refresh halaman";}
+function bersihkanLama(){
+ if(sudahBersih||!ref)return;
+ sudahBersih=true;
+ const batas=Date.now()-(180*24*60*60*1000);
+ Object.keys(data).forEach(id=>{
+  const d=data[id];
+  if(d.status==="sudah"){
+   const kapan=d.diubahWaktu||d.waktu||0;
+   if(kapan&&kapan<batas)ref.child(id).remove();
+  }
+ });
+}
 function aman(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
 function bukaForm(){document.getElementById("form").style.display="block";document.getElementById("fBarang").focus();}
 function tutupForm(){document.getElementById("form").style.display="none";}
@@ -150,7 +162,7 @@ function simpan(){
 function ubahStatus(id,status){
  if(!ref)return;
  const now=new Date();
- ref.child(id).update({status:status,diubahOleh:namaSaya,diubahJam:now.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}),diubahTanggal:now.toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})});
+ ref.child(id).update({status:status,diubahOleh:namaSaya,diubahJam:now.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}),diubahTanggal:now.toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}),diubahWaktu:now.getTime()});
 }
 function hapus(id){if(ref&&confirm("Hapus catatan barang ini?"))ref.child(id).remove();}
 function gambar(){
@@ -172,8 +184,8 @@ function gambar(){
   +'<button class="'+(d.status==="sudah"?"sudah":"")+'" onclick="ubahStatus(\''+d.id+'\',\'sudah\')">SUDAH DIAMBIL</button>'
   +'<button class="hapus" onclick="hapus(\''+d.id+'\')">Hapus</button></div></div>';
  });
- document.getElementById("isi").innerHTML=html||'<div class="kosong">Belum ada barang temuan</div>';
- document.getElementById("ringkas").textContent="Total "+daftar.length+" barang | Belum diambil "+belum+" | Sudah diambil "+sudah;
+ document.getElementById("isi").innerHTML=html||'<div class="kosong">Tidak ada barang di pilihan ini</div>';
+ document.getElementById("ringkas").textContent="Belum diambil "+belum+" | Sudah diambil "+sudah+" | Total "+daftar.length+" barang";
 }
 function kirimWA(){
  const daftar=Object.keys(data).map(id=>data[id]).filter(d=>d.status!=="sudah").sort((a,b)=>(b.waktu||0)-(a.waktu||0));
