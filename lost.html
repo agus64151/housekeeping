@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lost & Found</title>
+<title>Lost &amp; Found</title>
 <style>
 body{font-family:Arial,sans-serif;margin:0;background:#f2f2f2;color:#222}
 header{background:#14532d;color:#fff;padding:14px;position:sticky;top:0;z-index:2}
 h1{font-size:18px;margin:0}
 #tanggal,#koneksi{font-size:13px;opacity:.9}
 .menu{display:flex;gap:8px;padding:10px;background:#14532d}
-.menu a{flex:1;text-align:center;padding:12px;border-radius:8px;font-weight:bold;text-decoration:none;background:#166534;color:#fff}
+.menu a{flex:1;text-align:center;padding:12px 2px;border-radius:8px;font-weight:bold;text-decoration:none;background:#166534;color:#fff;font-size:14px}
 .menu a.aktif{background:#fff;color:#14532d}
 .bar{display:flex;gap:8px;padding:10px;flex-wrap:wrap;background:#fff}
 button{border:0;border-radius:8px;padding:11px 12px;font-weight:bold;cursor:pointer}
@@ -35,19 +35,43 @@ select,input,textarea{padding:11px;border-radius:8px;border:1px solid #ccc;font-
 .aksi button.sudah{background:#16a34a;color:#fff}
 .aksi button.hapus{flex:0 0 52px;background:#fee2e2;color:#991b1b}
 .kosong{text-align:center;color:#777;padding:30px 10px}
+#login{position:fixed;inset:0;background:#14532d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:9}
+#login input{font-size:18px;padding:12px;border-radius:10px;border:0;text-align:center;width:220px}
+#login button{background:#fff;color:#14532d;font-size:18px;padding:14px 40px;border-radius:10px}
 </style>
+<script>
+let namaSaya=localStorage.getItem("hkNama")||"";
+function masuk(){
+ const n=document.getElementById("nama").value.trim();
+ if(!n){document.getElementById("salah").textContent="Isi nama dulu";return;}
+ if(document.getElementById("pin").value.trim().toLowerCase()!=="suga"){document.getElementById("salah").textContent="PIN salah";return;}
+ namaSaya=n;localStorage.setItem("hkNama",n);
+ document.getElementById("login").style.display="none";
+}
+function cekPin(){if(document.getElementById("pin").value.trim().toLowerCase()==="suga")masuk();}
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 </head>
 <body>
+<div id="login">
+<h1>Lost &amp; Found</h1>
+<div>Nama Supervisor</div>
+<input id="nama" placeholder="Nama">
+<div>PIN</div>
+<input id="pin" type="password" placeholder="PIN" oninput="cekPin()">
+<button type="button" onclick="masuk()">MASUK</button>
+<div id="salah"></div>
+</div>
 <header>
 <h1>Lost &amp; Found</h1>
 <div id="tanggal"></div>
 <div id="koneksi">Menghubungkan...</div>
 </header>
 <div class="menu">
-<a href="./?v=13">Status Kamar</a>
-<a class="aktif" href="lost.html?v=6">Lost &amp; Found</a>
+<a href="./?v=8">Status</a>
+<a class="aktif" href="lost.html?v=3">Lost &amp; Found</a>
+<a href="bagi.html?v=2">Assignment</a>
 </div>
 <div class="bar">
 <select id="filter" onchange="gambar()">
@@ -85,10 +109,10 @@ select,input,textarea{padding:11px;border-radius:8px;border:1px solid #ccc;font-
 <div id="ringkas"></div>
 <div id="isi"></div>
 <script>
-let namaSaya=localStorage.getItem("hkNama")||"";
 let data={},ref=null;
 const skrg=new Date();
 const hari=skrg.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+document.getElementById("nama").value=namaSaya;
 document.getElementById("tanggal").textContent=hari;
 try{
  firebase.initializeApp({
@@ -105,20 +129,11 @@ try{
  db.ref(".info/connected").on("value",s=>{document.getElementById("koneksi").textContent=s.val()?"Terhubung, data terbaru":"Tidak terhubung, periksa internet";});
  ref.on("value",s=>{data=s.val()||{};gambar();});
 }catch(e){document.getElementById("koneksi").textContent="Firebase gagal dimuat, refresh halaman";}
-function cekNama(){
- namaSaya=localStorage.getItem("hkNama")||namaSaya;
- if(!namaSaya){
-  namaSaya=(prompt("Nama Supervisor?")||"").trim();
-  if(namaSaya)localStorage.setItem("hkNama",namaSaya);
- }
- return !!namaSaya;
-}
 function aman(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
-function bukaForm(){if(!cekNama())return;document.getElementById("form").style.display="block";document.getElementById("fBarang").focus();}
+function bukaForm(){document.getElementById("form").style.display="block";document.getElementById("fBarang").focus();}
 function tutupForm(){document.getElementById("form").style.display="none";}
 function simpan(){
  if(!ref){alert("Belum terhubung, refresh halaman dulu");return;}
- if(!cekNama())return;
  const barang=document.getElementById("fBarang").value.trim();
  const lokasi=document.getElementById("fLokasi").value.trim();
  if(!barang||!lokasi){alert("Nama barang dan nomor kamar / lokasi wajib diisi");return;}
@@ -128,7 +143,7 @@ function simpan(){
  tutupForm();
 }
 function ubahStatus(id,status){
- if(!ref||!cekNama())return;
+ if(!ref)return;
  const now=new Date();
  ref.child(id).update({status:status,diubahOleh:namaSaya,diubahJam:now.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}),diubahTanggal:now.toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})});
 }
