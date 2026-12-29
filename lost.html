@@ -70,7 +70,7 @@ function cekPin(){if(document.getElementById("pin").value.trim().toLowerCase()==
 </header>
 <div class="menu">
 <a href="./?v=8">Status</a>
-<a class="aktif" href="lost.html?v=3">Lost &amp; Found</a>
+<a class="aktif" href="lost.html?v=4">Lost &amp; Found</a>
 <a href="bagi.html?v=2">Assignment</a>
 </div>
 <div class="bar">
@@ -119,65 +119,4 @@ try{
   apiKey:"AIzaSyC0f1rshSCL7w0qyME-F5x6nNOu9ZElKBM",
   authDomain:"housekeeping-supervisor.firebaseapp.com",
   databaseURL:"https://housekeeping-supervisor-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId:"housekeeping-supervisor",
-  storageBucket:"housekeeping-supervisor.firebasestorage.app",
-  messagingSenderId:"393309874879",
-  appId:"1:393309874879:web:76e02f02c4cfc5157d340a"
- });
- const db=firebase.database();
- ref=db.ref("lostfound");
- db.ref(".info/connected").on("value",s=>{document.getElementById("koneksi").textContent=s.val()?"Terhubung, data terbaru":"Tidak terhubung, periksa internet";});
- ref.on("value",s=>{data=s.val()||{};gambar();});
-}catch(e){document.getElementById("koneksi").textContent="Firebase gagal dimuat, refresh halaman";}
-function aman(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
-function bukaForm(){document.getElementById("form").style.display="block";document.getElementById("fBarang").focus();}
-function tutupForm(){document.getElementById("form").style.display="none";}
-function simpan(){
- if(!ref){alert("Belum terhubung, refresh halaman dulu");return;}
- const barang=document.getElementById("fBarang").value.trim();
- const lokasi=document.getElementById("fLokasi").value.trim();
- if(!barang||!lokasi){alert("Nama barang dan nomor kamar / lokasi wajib diisi");return;}
- const now=new Date();
- ref.push({barang:barang,lokasi:lokasi,area:document.getElementById("fArea").value,catatan:document.getElementById("fCatatan").value.trim(),oleh:namaSaya,tanggal:now.toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}),jam:now.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}),waktu:now.getTime(),status:"belum"});
- document.getElementById("fBarang").value="";document.getElementById("fLokasi").value="";document.getElementById("fCatatan").value="";
- tutupForm();
-}
-function ubahStatus(id,status){
- if(!ref)return;
- const now=new Date();
- ref.child(id).update({status:status,diubahOleh:namaSaya,diubahJam:now.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}),diubahTanggal:now.toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})});
-}
-function hapus(id){if(ref&&confirm("Hapus catatan barang ini?"))ref.child(id).remove();}
-function gambar(){
- const f=document.getElementById("filter").value;
- const q=document.getElementById("cari").value.toLowerCase();
- const daftar=Object.keys(data).map(id=>({id:id,...data[id]})).sort((a,b)=>(b.waktu||0)-(a.waktu||0));
- let belum=0,sudah=0,html="";
- daftar.forEach(d=>{
-  if(d.status==="sudah")sudah++;else belum++;
-  if(f==="Belum Diambil"&&d.status==="sudah")return;
-  if(f==="Sudah Diambil"&&d.status!=="sudah")return;
-  const teks=(d.barang+" "+d.lokasi+" "+d.area+" "+d.oleh+" "+(d.catatan||"")).toLowerCase();
-  if(q&&!teks.includes(q))return;
-  html+='<div class="kartu '+(d.status==="sudah"?"sudah":"")+'"><div class="barang">'+aman(d.barang)+'</div>'
-  +'<div class="info">Kamar / Lokasi: <b>'+aman(d.lokasi)+'</b> • '+aman(d.area)+'<br>Ditemukan '+aman(d.oleh)+', '+aman(d.tanggal)+' '+aman(d.jam)
-  +(d.status==="sudah"&&d.diubahOleh?'<br>Diambil, dicatat '+aman(d.diubahOleh)+', '+aman(d.diubahTanggal)+' '+aman(d.diubahJam):'')+'</div>'
-  +(d.catatan?'<div class="catatan">'+aman(d.catatan)+'</div>':'')
-  +'<div class="aksi"><button class="'+(d.status!=="sudah"?"belum":"")+'" onclick="ubahStatus(\''+d.id+'\',\'belum\')">BELUM DIAMBIL</button>'
-  +'<button class="'+(d.status==="sudah"?"sudah":"")+'" onclick="ubahStatus(\''+d.id+'\',\'sudah\')">SUDAH DIAMBIL</button>'
-  +'<button class="hapus" onclick="hapus(\''+d.id+'\')">Hapus</button></div></div>';
- });
- document.getElementById("isi").innerHTML=html||'<div class="kosong">Belum ada barang temuan</div>';
- document.getElementById("ringkas").textContent="Total "+daftar.length+" barang | Belum diambil "+belum+" | Sudah diambil "+sudah;
-}
-function kirimWA(){
- const daftar=Object.keys(data).map(id=>data[id]).filter(d=>d.status!=="sudah").sort((a,b)=>(b.waktu||0)-(a.waktu||0));
- let teks="Lost & Found\n"+hari+"\n\nBarang belum diambil:\n";
- if(!daftar.length)teks+="-\n";
- daftar.forEach((d,i)=>{teks+=(i+1)+". "+d.barang+" - Kamar/Lokasi "+d.lokasi+" ("+d.area+")\n   Ditemukan "+d.oleh+", "+d.tanggal+" "+d.jam+"\n"+(d.catatan?"   Catatan: "+d.catatan+"\n":"");});
- window.open("https://wa.me/?text="+encodeURIComponent(teks),"_blank");
-}
-gambar();
-</script>
-</body>
-</html>
+  projectId:"housekeeping-sup
